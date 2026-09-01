@@ -1,0 +1,641 @@
+{
+  "schema_version": "bpmn-lineage-help/1.0",
+  "content_version": "1.30.0",
+  "language": "hu-HU",
+  "title": "BPMN Lineage termék- és fejlesztői kézikönyv",
+  "purpose": "Feladatorientált, bizonyítéktudatos útmutató a dashboard és az exportcsomag használatához, értelmezéséhez, fejlesztéséhez és üzemeltetéséhez.",
+  "maintenance": {
+    "owner": "BPMN Lineage release folyamat",
+    "policy": "A kézikönyv ugyanazon verziózott szerződésből kerül a master dashboardba és a hordozható HTML-exportba.",
+    "release_gate": "A dashboard verziója és a content_version kötelezően azonos; eltéréskor a generálás és a regressziós teszt meghiúsul.",
+    "update_triggers": [
+      "felhasználói funkció, nézet, navigáció vagy billentyűparancs változása",
+      "evidence-, truth-, quality- vagy prioritásszemantika változása",
+      "bemeneti forrás, scanner, resolver vagy exportadat-szerződés változása",
+      "repository refresh, Swagger reload, credential- vagy biztonsági működés változása",
+      "generálási, tesztelési, release- vagy rollback-folyamat változása",
+      "hatásvizsgálati nézet, upstream/downstream értelmezés vagy dashboard–Excel–HTML paritás változása",
+      "vizsgálati munkapad, statikus kitettségi képlet, investigation státusz vagy field_identity-alapú vizsgálati regiszter változása",
+      "mező-életút, step KPI, endpoint- vagy request/response-séma bizonyítási hatókörének változása"
+    ]
+  },
+  "sections": [
+    {
+      "id": "orientation",
+      "category": "Kezdés",
+      "audiences": ["portable", "dashboard"],
+      "title": "Mi ez a rendszer, és mire való?",
+      "summary": "A BPMN Lineage a kód-, OpenAPI-, BPMN-, konfiguráció- és értékmentes orderminta-bizonyítékokat egy közös, kereshető adatkapcsolati modellbe rendezi.",
+      "details": [
+        {"title": "Fő kérdés", "body": "Egy mező hol jelenik meg, honnan ered, ki a technikai adatgazdája, mely rendszereken halad át, hol transzformálódik, milyen típus- és tartománybizonyíték támasztja alá?"},
+        {"title": "Aktuális hatókör", "body": "A {{snapshot_time}} időpontban generált snapshot {{field_count}} exportált mezőkontektsust, {{active_system_count}} érintett és {{catalog_system_count}} katalogizált rendszert, valamint {{operation_count}} API operationt tartalmaz."},
+        {"title": "Bizonyítási határ", "body": "A rendszer statikus evidence-snapshotot készít. Nem állít runtime forgalmi bizonyosságot, szervezeti felelősséget vagy üzleti jóváhagyást olyan adatról, amelyhez nincs megfelelő bizonyíték."}
+      ],
+      "warnings": ["A confidence pontszám nem helyettesíti az evidence grade-et, a truth státuszt vagy a P0/P1 minőségi kaput."]
+    },
+    {
+      "id": "five-minute-start",
+      "category": "Kezdés",
+      "audiences": ["portable", "dashboard"],
+      "title": "Ötperces gyors kezdés",
+      "summary": "A leggyorsabb út a vezetői helyzettől egy konkrét mező bizonyítékáig.",
+      "steps": [
+        "Nyisd meg a Vezetői áttekintést, és olvasd el a P0/P1 döntési helyzetet, valamint a forrás- és adatminőségi lefedettséget.",
+        "A Vizsgálatok nézetben válaszd ki a legmagasabb statikus kitettségű vagy blokkolt mezőassetet, és nyisd meg a bizonyítékdrawert.",
+        "A Rendszerek nézetben azonosítsd a legnagyobb rendszerkitettséget vagy a vizsgált integrációt.",
+        "A Mezők nézetben keress mezőnévre, rendszerre, order categoryre vagy stepre, majd kattints a mezőre.",
+        "A részletekben külön ellenőrizd az origint/adatgazdát, a típust és tartományt, az érintett rendszereket, a truth státuszt és a bizonyítási rést.",
+        "Az API payloadok nézetben nyisd meg a kapcsolt HTTP operationt, és vizsgáld meg a request/response sémát és az exportmező-kötést.",
+        "Az Evidence láncban ellenőrizd a truth claimet és az azt alátámasztó, értékmentes facteket."
+      ],
+      "related_tabs": ["overview", "investigations", "systems", "fields", "payloads", "evidence"]
+    },
+    {
+      "id": "navigation-search",
+      "category": "Kezdés",
+      "audiences": ["portable", "dashboard"],
+      "title": "Navigáció, keresés és drill-down",
+      "summary": "A felső kereső az aktuális szakértői nézet teljes adatkörében keres; a kék hivatkozások ugyanazon snapshot kapcsolt objektumaira visznek.",
+      "details": [
+        {"title": "Globális keresés", "body": "Mezőnévre, rendszerre, stepre, endpoint pathra, operation ID-ra és evidence-szövegre is használható. A keresés törlése visszaállítja a teljes kiválasztott exportkört."},
+        {"title": "Belső kereszthivatkozás", "body": "Mező-, rendszer-, step- és payload-hivatkozásra kattintva részletpanel vagy kapcsolt nézet nyílik; nincs külső URL-függőség."},
+        {"title": "Billentyűzet", "body": "A tabok nyílbillentyűkkel, Home/End billentyűkkel és Enterrel kezelhetők; a részletpanel Esc billentyűvel zárható, és a fókusz visszatér az indító elemre."}
+      ]
+    },
+    {
+      "id": "executive-overview",
+      "category": "Használat",
+      "audiences": ["portable", "dashboard"],
+      "title": "Vezetői áttekintés értelmezése",
+      "summary": "A vezetői nézet a döntési helyzetet mutatja, nem pusztán technikai darabszámokat.",
+      "details": [
+        {"title": "Forrásminőség", "body": "Azt méri, mennyire bizonyított az origin és a technikai adatgazda. A jelenlegi snapshotban {{quality_p1}} P1 provenance-eset maradt célzott bizonyításra."},
+        {"title": "Adatminőség", "body": "A típus-, tartomány- és orderminta-evidence együttese. Egy magas átlag nem fedheti el a P0 szerződés- vagy mintakonfliktust."},
+        {"title": "Blokkolt kapu", "body": "P0 vagy P1 esetben automatikus feloldás helyett konkrét következő bizonyítási vagy javítási lépés szükséges. A snapshot P0 értéke: {{quality_p0}}."},
+        {"title": "Kitettség", "body": "A rendszer- és folyamat rangsor az egyedi exportmezők relevance-kapcsolatát mutatja, nem üzenetszámot vagy runtime terhelést."}
+      ],
+      "related_tabs": ["overview", "quality", "systems"]
+    },
+    {
+      "id": "governed-investigations",
+      "category": "Használat",
+      "audiences": ["portable", "dashboard"],
+      "title": "Governált vizsgálati munkapad",
+      "summary": "Egy teljes DTO/JSON-path alapú mezőidentitást egy vizsgálati assetként fog össze, és ugyanabból az evidence-snapshotból mutat üzleti, technikai és bizonyítási nézőpontot.",
+      "details": [
+        {"title": "Mikor használd?", "body": "Változás előtt, forrás- vagy adatminőségi rés feloldásakor, rendszerhatás feltérképezéséhez, illetve egy mező upstream/downstream evidence-láncának átadásához."},
+        {"title": "Vizsgálati státusz", "body": "BLOCKED: legalább egy P0/P1 quality gate blokkol. REVIEW_REQUIRED: nincs blokkoló kapu, de evidence-rés vagy P1–P4 prioritás maradt. STATIC_EVIDENCE_READY: az aktuális statikus snapshotban nincs nyitott kapu."},
+        {"title": "Nézőpontok", "body": "Az Üzleti nézet a folyamat- és rendszerkitettséget, a Technikai nézet az endpoint- és mapping-utakat, az Evidence nézet a trust scorecardot, kapukat, forrásfájlokat és következő lépéseket hangsúlyozza."},
+        {"title": "Egy- és kétugrásos mapping", "body": "Az egyugrásos nézet közvetlen source→target kapcsolatokat, a kétugrásos nézet legfeljebb egy egzakt köztes mezőn átvezető utakat mutat. Identity-szintű vizsgálatnál a join teljes köztes mezőidentitáson alapul, ciklusvédett, és csak fájl+sor evidence-szel rendelkező mapping vehető fel."},
+        {"title": "Identitási kapu", "body": "Az investigation aggregáció kulcsa a teljes field_identity. A normalized_field csak keresési és mapping-segédkulcs, ezért eltérő DTO-k azonos rövid nevű, például id mezői nem olvadhatnak össze."},
+        {"title": "Folyamatkötési kapu", "body": "A step és endpoint csak akkor növeli a vizsgálati kitettséget, ha ugyanaz a field_identity + fájl + sor + evidence aláírás az order categoryn belül egyetlen konkrét stephez kötődik. A több stepre rávetített, újrahasznált mapper evidence AMBIGUOUS_REUSED_EVIDENCE_EXCLUDED státuszt kap; az alapbányászatban auditálható marad, de döntési expozícióként nem számít."},
+        {"title": "Exportparitás", "body": "Az Excel Investigation munkalap és a hordozható HTML Vizsgálatok nézete ugyanazt a field_identity-alapú data.investigations regisztert használja. A kiválasztott megjelenítési oszlopok nem csökkenthetik az aggregáció igazságtartalmát."}
+      ],
+      "steps": [
+        "Válassz konkrét mezőt a master dashboard Field 360 keresőjében vagy a lineage nézetben.",
+        "Nyisd meg a Dataflow részletek ablak Vizsgálati munkapad lapját; mező nélkül a rendszer nem készít generikus vizsgálatot.",
+        "Üzleti nézetben ellenőrizd a folyamat- és rendszerkitettséget, majd válts Technikai nézetre az endpointokhoz és mapping utakhoz.",
+        "Evidence nézetben ellenőrizd mind a hat trust dimenziót, a leggyengébb pontot, a blokkoló kaput és a required actiont.",
+        "Kétugrásos nézetet csak a közvetlen út után használj; a több kapcsolat nagyobb vizsgálati felületet, nem automatikusan nagyobb runtime kockázatot jelent.",
+        "Átadáshoz készíts BOTH exportot, és hasonlítsd össze a HTML Vizsgálatok nézetet az Excel Investigation munkalappal."
+      ],
+      "warnings": [
+        "A statikus kitettségi index nem hibavalószínűség, üzleti kár, runtime terhelés vagy SLA.",
+        "A CURRENT_STATIC_MULTI_SOURCE_SNAPSHOT_NOT_RUNTIME_CERTAINTY hatókör nem szervezeti adatgazda-jóváhagyás.",
+        "Az AMBIGUOUS_REUSED_EVIDENCE_EXCLUDED nem azt jelenti, hogy a mező nem létezik; csak azt, hogy a rendelkezésre álló evidence nem választ ki egyetlen stepet vagy endpointot.",
+        "Fuzzy mezőnév-egyezésből, rövid névből vagy puszta rendszerjelenlétből nem keletkezhet új lineage él."
+      ],
+      "related_tabs": ["investigations", "impact", "fields", "quality", "evidence", "columns"]
+    },
+    {
+      "id": "fields-lineage",
+      "category": "Használat",
+      "audiences": ["portable", "dashboard"],
+      "title": "Mezők és lineage útvonal",
+      "summary": "Egy exportmező egy order categoryhez kötött, deduplikált üzleti mezőkontektsus; nem minden azonos nevű technikai előfordulás ugyanaz a rekord.",
+      "steps": [
+        "Keresd meg a mezőt a kanonikus mezőazonosító vagy a közismert mezőnév alapján.",
+        "A master dashboard mezőválasztása automatikusan megnyitja az alsó Mező-életút sávot; a sáv lefelé összecsukható, a középső visszaállító gombbal újra megjeleníthető.",
+        "Ellenőrizd az order categoryt, stepeket és milestone-okat: ezek adják a folyamati kontextust.",
+        "Olvasd balról jobbra a lineage útvonalat: origin/adatgazda → mező/típus/tartomány → érintett és célrendszerek.",
+        "Nyisd meg a truth állítást; ha PARTIAL vagy CONFLICT, olvasd el a gaps és required action mezőket.",
+        "Kövesd tovább a payload- vagy evidence-kapcsolatokat az egzakt technikai bizonyítékig."
+      ],
+      "warnings": ["Azonos mezőnév önmagában nem bizonyít mappinget, origint vagy adatgazdát.", "Az alsó életút csak identity-szinten egyértelmű step-kötést és bizonyított forrás-/célrendszert mutat. A korábbi kategória-, komponens- vagy azonos nevű step-rávetítés auditjelölt marad, de nem jelenhet meg tényként."],
+      "related_tabs": ["fields", "impact", "payloads", "evidence"]
+    },
+    {
+      "id": "field-360-impact",
+      "category": "Használat",
+      "audiences": ["portable", "dashboard"],
+      "title": "Field 360 és statikus hatásvizsgálat",
+      "summary": "A Field 360 egyetlen auditálható nézetben kapcsolja össze a mező truth állítását, forrását, adatgazdáját, upstream/downstream mappingjeit, folyamati és endpoint-kitettségét, valamint a nyitott minőségi teendőt.",
+      "steps": [
+        "Válassz ki egy mezőt a dashboard mezőkeresőjéből vagy az export Mezők nézetéből.",
+        "Az Áttekintés fülön ellenőrizd az origin/adatgazda, típus, adattartomány, truth státusz és minőségi kapu összhangját.",
+        "A Lineage és hatás fülön olvasd balról jobbra az upstream → aktuális mező → downstream útvonalat, majd nyisd meg a kapcsolt mappinget, stepet vagy endpointot.",
+        "Az Evidence és szerződés fülön ellenőrizd a forráshelyeket, evidence családokat, conflict/gap mezőket és a required action értékét.",
+        "A Dataflow detail Hatásvizsgálat módja ugyanazt a statikus modellt mutatja, míg a Mátrix mód az eredeti teljes Field × Step × Endpoint táblát őrzi meg.",
+        "Az Excel Impact analysis munkalap és a hordozható HTML Hatásvizsgálat nézete ugyanebből a szűrt exportcsomagból készül."
+      ],
+      "warnings": [
+        "A hatásburok az aktuális statikus snapshot bizonyított kapcsolatait mutatja; nem runtime tranzakciós útvonal és nem becslés.",
+        "UNRESOLVED, EVIDENCE_GAP vagy CONFLICT esetén a rendszer szándékosan nem talál ki egyértelmű kapcsolatot."
+      ],
+      "related_tabs": ["fields", "impact", "steps", "systems", "evidence"]
+    },
+    {
+      "id": "systems-view",
+      "category": "Használat",
+      "audiences": ["portable", "dashboard"],
+      "title": "Rendszerek és forrásszerepek",
+      "summary": "A rendszerleltár külön kezeli a mezőszintű lineage-evidence-szel rendelkező és a csak katalógusból ismert rendszereket.",
+      "details": [
+        {"title": "SOURCE_LINEAGE_MAPPED", "body": "Legalább egy aktuális mezőkontektsusban bizonyított source/origin szerep található."},
+        {"title": "CATALOG_ONLY_NO_FIELD_EVIDENCE", "body": "A rendszer kódból, configból, BPMN-ből vagy OpenAPI-ból ismert, de a kiválasztott mezőkörhöz nincs igazolt forrásszerepe."},
+        {"title": "Érintett rendszer", "body": "Az adat lifecycle-jában bizonyítottan szereplő rendszer: létrehozó, beküldő, fogadó, transzformáló vagy visszaküldő lehet."},
+        {"title": "Célrendszer", "body": "Csak akkor jelenik meg célként, ha outbound, adapter-target vagy operation-kötés bizonyítja; egyszerű rendszeremlítés nem elegendő."}
+      ],
+      "related_tabs": ["systems", "fields"]
+    },
+    {
+      "id": "steps-milestones",
+      "category": "Használat",
+      "audiences": ["portable", "dashboard"],
+      "title": "Step, milestone és order category",
+      "summary": "A folyamatnézet azt mutatja, hogy ugyanaz a mező mely üzleti folyamatkörökben és milyen sorrendű lépésekben vesz részt.",
+      "details": [
+        {"title": "Order category", "body": "Önálló rendelési vagy folyamatvariáns; az export szűrésének egyik legfontosabb határa."},
+        {"title": "Step", "body": "BPMN- vagy kódevidence-hez kötött végrehajtási lépés. A step KPI csak konkrét Java method+path hívást, annak exact aktuális OpenAPI request/response sémáját és egyetlen stephez bizonyított mappinget számolhat."},
+        {"title": "Kizárt jelöltek", "body": "A kategória, az azonos nevű step, a komponens vagy a teljes integráció bányászati találatai auditnyomként megmaradnak, de nem növelhetik az Endpoint, Küldött, Fogadott vagy Mapping step KPI-t. Bizonyítékhiány esetén a felület gondolatjel és explicit UNVERIFIED státuszt mutat, nem hamis nullát vagy jelöltdarabszámot."},
+        {"title": "Milestone", "body": "Üzletileg kiemelt lépés vagy aggregációs pont. Nem minden technikai task milestone."},
+        {"title": "Sorrend", "body": "Statikus folyamat-sorrend; hibaág, párhuzamosság vagy runtime elágazás esetén nem jelent tranzakciós idővonalat."}
+      ],
+      "related_tabs": ["steps", "fields"]
+    },
+    {
+      "id": "quality-gates",
+      "category": "Értelmezés",
+      "audiences": ["portable", "dashboard"],
+      "title": "Adat- és forrásminőségi kapuk",
+      "summary": "A prioritás a hiba üzleti és bizonyítási súlyát jelzi; a kemény cap megakadályozza, hogy egy átlagpontszám elfedje a kritikus hiányt.",
+      "details": [
+        {"title": "P0", "body": "Szerződéskonfliktus, nem konform orderminta vagy egymást kizáró bizonyíték. Automatikus feloldás tilos; döntés és forrásjavítás szükséges."},
+        {"title": "P1", "body": "Origin vagy technikai adatgazda nem bizonyított. Adapter-, response-, enrichment- vagy tulajdonosi evidence szükséges."},
+        {"title": "P2", "body": "Adattípus feloldatlan vagy több, nem eldönthető jelölt maradt."},
+        {"title": "P3", "body": "Adattartomány, enum, format, hossz vagy numerikus határ hiányos."},
+        {"title": "P4", "body": "Rendszerhatás vagy lifecycle-lánc részleges."},
+        {"title": "P5", "body": "Alacsonyabb súlyú coverage- vagy dokumentációs rés; nem blokkoló, de auditálható teendő."}
+      ],
+      "related_tabs": ["quality", "evidence"]
+    },
+    {
+      "id": "truth-and-evidence",
+      "category": "Értelmezés",
+      "audiences": ["portable", "dashboard"],
+      "title": "Evidence fact, truth claim és abstention",
+      "summary": "A megfigyelés, a feloldott állítás és a bizonytalanság három külön réteg.",
+      "details": [
+        {"title": "Evidence fact", "body": "Egy konkrét forráshelyen megfigyelhető, értékmentes tény. A fact külön mezőben őrzi a claim-típust, repositoryt, commit SHA-t, fájlt és sort, source/target identityt, értékáramlási relationt, rendszerkontextust, grade-et és confidence-et; scanner-outputként még nem tartalmaz feloldott origint vagy ownert."},
+        {"title": "Truth claim", "body": "Egy kanonikus kontextusra feloldott összesítő rekord, amely tizenegy külön claim-névtérben kezeli a field identityt, categoryt, stepet, operationt, origint, ownert, aktuális típust, deklarált hosszt, megfigyelt profilt, javaslatot és érintett rendszereket. Mindegyik névtér saját value/status/basis hármast tart fenn."},
+        {"title": "Típusos lineage gráf", "body": "A source és target identityk közötti irányított élek külön relationnel jelennek meg. A DIRECT_INBOUND_RECEIVE, CREATE_INTERNAL, VALUE_PRESERVING_MAP és FALLBACKS_TO nem felcserélhető: egy mapping vagy fallback él önmagában nem új origin."},
+        {"title": "Abstention", "body": "Ha a források nem döntik el egyértelműen a kérdést, a resolver UNRESOLVED/PARTIAL/CONFLICT állapotot ad; nem választ név- vagy gyakorisági heurisztikával."},
+        {"title": "Multi-source konszenzus", "body": "Egymástól független, kompatibilis bizonyítékcsaládok ugyanazt az állítást támasztják alá az aktuális snapshotban."}
+      ],
+      "warnings": ["A statikus multi-source konszenzus sem runtime tanúsítvány; a truth_scope mezőt mindig olvasd el."],
+      "related_tabs": ["evidence", "quality", "fields"]
+    },
+    {
+      "id": "type-domain-length",
+      "category": "Értelmezés",
+      "audiences": ["portable", "dashboard"],
+      "title": "Adattípus, adathossz és adattartomány",
+      "summary": "A felfedezett érték és a javaslat elkülönül; javaslat nem írhatja felül a szerződéses tényt.",
+      "details": [
+        {"title": "Felfedezett adattípus", "body": "Az egzakt Maven inputSpec→modelPackage kötésből, az adott lokális OpenAPI schema teljes öröklési láncából, package-helyes Java deklarációból és közvetlen értékátadásból feloldott normalizált típus. Az azonos egyszerű osztálynév vagy mezőnév nem elegendő; a teljes FQCN/DTO/path scope-nak egyeznie kell."},
+        {"title": "Konkrét típus és any", "body": "A string, integer, number, boolean, date, date-time, object és array konkrét logikai típus. Az explicit OpenAPI any megmarad jelenlegi szerződéses tényként, de nem számít konkrét típusnak: DECLARED_UNCONSTRAINED_ANY státuszt és schema-review javaslatot kap."},
+        {"title": "Jelenlegi hossz", "body": "A current_data_length a jelenlegi szerződés állapotát közli: deklarált karakter- vagy elemszámhatár, NO_DECLARED_UPPER_BOUND, NOT_APPLICABLE vagy UNRESOLVED. A szerződésben nem korlátozott szöveg nem azonos egy feltételezett 255-ös fizikai oszlophosszal."},
+        {"title": "Orderminta hosszprofil", "body": "A 21 importált dokumentumból nyers érték nélkül minimum, maximum, nearest-rank P95 és P99 hossz készül egzakt JSON pathon. A megfigyelés múltbeli minta, nem automatikus megengedett maximum."},
+        {"title": "Adattartomány", "body": "Enum, format, pattern, minimum/maximum, nullability és orderminta-profil együttese; a status jelzi a bizonyítottságot."},
+        {"title": "Javasolt típus/hossz", "body": "A jelenlegi ténytől elkülönített szakmai ajánlás. Elsőbbsége: explicit contract megtartása; UUID/email/country/currency szabvány; enum leghosszabb értéke; orderminta P99 25% headroommal és a megfigyelt maximum padlójával; végül felülvizsgálatot igénylő szemantikai heurisztika."},
+        {"title": "99%-os kapu helyes olvasata", "body": "A source_resolution_coverage, type_resolution_coverage és current_length_contract_coverage a mezősorok mennyiségi lefedettsége. A pontosság külön, kézzel kurált, evidence-rétegzett golden korpuszon mérhető; a lefedettségi százalék önmagában nem pontossági tanúsítvány."}
+      ],
+      "warnings": ["TYPE_EVIDENCE_CONFLICT vagy UNRESOLVED esetén nincs automatikus nyertes. A javasolt hossz nem adatbázis-migrációs utasítás és nem írhatja felül az aktuális contractot."]
+    },
+    {
+      "id": "payload-explorer",
+      "category": "Használat",
+      "audiences": ["portable", "dashboard"],
+      "title": "API payloadok helyes használata",
+      "summary": "Egy operation egy HTTP metódus és egy endpoint path; a request és response sémák külön nézetek.",
+      "steps": [
+        "Szűrj rendszerre, HTTP metódusra, pathra, operation ID-ra vagy payloadmezőre.",
+        "Válaszd ki az operationt, majd válts a Request és az egyes Response státuszok között.",
+        "A schema táblában ellenőrizd a JSON pathot, típust/formatot, kötelezőséget, max hosszt és exportmező-kötést.",
+        "Az exportmező linkjén keresztül térj vissza a teljes lineage és truth kontextushoz.",
+        "A strukturális JSON-sablont csak sémaalaknak tekintsd; a placeholder nem valós üzleti érték."
+      ],
+      "warnings": ["A csomag adatvédelmi okból nem tartalmaz nyers order- vagy production payloadértékeket."],
+      "related_tabs": ["payloads", "fields"]
+    },
+    {
+      "id": "column-dictionary",
+      "category": "Használat",
+      "audiences": ["portable", "dashboard"],
+      "title": "Exportoszlopok és oszlopszótár",
+      "summary": "Az oszlopszótár az exportválasztó hover-súgójával és az Excel leíró munkalapjával azonos verziózott oszlopdefiníciókat használ.",
+      "details": [
+        {"title": "Label", "body": "Felhasználói oszlopnév az aktuális nyelven."},
+        {"title": "Technikai kulcs", "body": "A JSON/exportadat-szerződés stabil kulcsa; automatizált feldolgozáskor ezt használd."},
+        {"title": "Csoport", "body": "A drill-down oszlopválasztó információs hierarchiája."},
+        {"title": "Leírás", "body": "Az oszlop célja, adattartalma és értelmezési határa; hiányzó leírás release-hiba."}
+      ],
+      "related_tabs": ["columns", "fields"]
+    },
+    {
+      "id": "portable-process-visuals",
+      "category": "Használat",
+      "audiences": ["portable", "dashboard"],
+      "title": "Portable adatfolyam, endpoint térkép és folyamatindex",
+      "summary": "A hordozható HTML az aktív BPMN-topológiát és a config-evidence-ből feloldott rendszerkapcsolatokat ugyanabból a szűrt exportcsomagból, interaktívan jeleníti meg.",
+      "details": [
+        {"title": "Adatfolyam", "body": "A milestone/lépés → repository-komponens → külső rendszer Sankey csak happy-path és config-evidence-szel rendelkező kapcsolatot rajzol. A category választóval folyamatkört válthatsz; csomópontra vagy élre kattintva megnyílik az URL-, config-, step- és egzakt field-evidence."},
+        {"title": "Endpoint térkép", "body": "A komponens → integration rendszer térkép az exportkörhöz tartozó összes feloldott config endpointot csoportosítja. A kattintható kapcsolat megmutatja a környezetet, config kulcsot, URL-t, forrásfájlt és a bizonyított step/field kötéseket."},
+        {"title": "Step / milestone", "body": "Az index az aktív BPMN process modell teljes, category-scope-olt lépésleltára. A globális keresés a step és milestone mellett a hozzájuk egzakt identity alapján kötött mezőneveket is vizsgálja; a mezőkeresés nem törölheti ki hamisan a folyamatleltárt."},
+        {"title": "Excel-paritás", "body": "A Step - milestone, Endpoint térkép és Sankey kapcsolatok munkalap ugyanazokat a rekordokat exportálja veszteségmentes táblás formában, mint amelyeket a portable HTML vizualizál."},
+        {"title": "Bizonyítási határ", "body": "A vizualizáció statikus BPMN-, config- és identity-scoped field evidence. Hiányzó egzakt kapcsolat esetén nem készít névazonosságon alapuló élt, és nem állít runtime végrehajtást."}
+      ],
+      "steps": [
+        "Válaszd az Adatfolyam nézetet, majd állítsd be az order categoryt.",
+        "Kattints milestone-ra, komponensre, rendszerre vagy összekötő élre a részletes evidence megnyitásához.",
+        "Az Endpoint térképen nyisd meg a komponens–rendszer élt az URL- és config-audit részleteihez.",
+        "A Step / milestone nézetben keress step, milestone, rendszer vagy egzaktul kötött mező szerint.",
+        "A Mezők és API payloadok nézetbe a drawerben megjelenő belső linkekkel lépj tovább."
+      ],
+      "warnings": ["A halvány vagy hiányzó field-link nem adatvesztés: fail-closed jelzés arra, hogy nincs egzakt identity-scoped mezőkötés."],
+      "related_tabs": ["dataflow", "integrations", "steps", "fields", "payloads"]
+    },
+    {
+      "id": "portable-sharing",
+      "category": "Átadás",
+      "audiences": ["portable", "dashboard"],
+      "title": "A hordozható HTML-csomag átadása és ellenőrzése",
+      "summary": "A ZIP a megjelenítéshez szükséges szűrt adatokat tartalmazza, a repositorykat, Swagger-forrásokat, credentialokat és nyers orderértékeket nem.",
+      "steps": [
+        "Mindig a teljes ZIP-et add át; ne csak az index.html fájlt.",
+        "A fogadó fél csomagolja ki a teljes könyvtárat, majd nyissa meg az index.html fájlt modern böngészőben.",
+        "Ha az adatoldalfájl nem töltődik be, ellenőrizze, hogy a data/export-data.html a megadott relatív útvonalon megmaradt-e.",
+        "Audit esetén ellenőrizze a manifest.json fájl SHA-256 lenyomatait és a snapshot/export időpontját.",
+        "Az export minden nézete ugyanazon szűrt csomagból dolgozik; a keresés csak megjelenítési szűrés, nem módosít adatot."
+      ],
+      "related_tabs": ["overview", "guide"]
+    },
+    {
+      "id": "limitations",
+      "category": "Értelmezés",
+      "audiences": ["portable", "dashboard"],
+      "title": "Mit nem állít a rendszer?",
+      "summary": "A felület szándékosan megmutatja a bizonyítási határt és a hiányokat.",
+      "details": [
+        {"title": "Nem runtime monitor", "body": "Nem bizonyítja, hogy egy konkrét production üzenet ténylegesen végigment az összes statikusan feltárt kapcsolaton."},
+        {"title": "Nem szervezeti RACI", "body": "A technikai adatgazda nem automatikusan jogi, üzleti vagy szervezeti data owner."},
+        {"title": "Nem adatbázis-katalógus", "body": "A típus és hossz a rendelkezésre álló kód-, OpenAPI- és mintabizonyítékból származik; külön adatbázisséma nélkül nem állít fizikai oszloptípust."},
+        {"title": "Nem teljes forrásarchívum", "body": "Az export csak a megjelenített, értékmentes adatmodellt viszi magával; forráskódot és teljes OpenAPI-dokumentumot nem."}
+      ]
+    },
+    {
+      "id": "dashboard-workspace",
+      "category": "Dashboard",
+      "audiences": ["dashboard"],
+      "title": "A master dashboard munkafelülete",
+      "summary": "Minden funkció a Lineage Dashboard masterfelület alfunkciója; a jobb oldali részletpanel csak konkrét kiválasztáskor foglal helyet.",
+      "details": [
+        {"title": "Fő nézetek", "body": "BPMN folyamat, Sankey adatfolyam, endpoint térkép, field lineage tracer és folyamat-tervező ugyanazon adatmodell külön vetületei."},
+        {"title": "Deep-dive funkciók", "body": "Mapping, Loader, Repository-k, Dataflow, Export, Evidence, Rendszerek és Kézikönyv igény szerinti modalokban nyílnak."},
+        {"title": "Bal oldali kategóriapanel", "body": "A fejléc balra mutató gombjával teljesen összecsukható. A munkaterület bal szélén megmaradó Kategóriák fül ugyanoda állítja vissza, és a canvas azonnal elfoglalja a felszabadult szélességet."},
+        {"title": "Részletpanel", "body": "Step, endpoint vagy mező kiválasztásakor nyílik; a fejléc jobbra mutató gombjával eltüntethető, majd a jobb oldali Részletek füllel ugyanazon kiválasztás és tartalom elvesztése nélkül visszaállítható."},
+        {"title": "Field lineage alsó panel", "body": "Mező kiválasztásakor jelenik meg. A lefelé mutató gomb a teljes timeline-t a munkaterület aljára csukja, a Field lineage visszaállító fül pedig újra megnyitja; a vízszintes görgetési pozíció és a mezőkijelölés nem törlődik."},
+        {"title": "Lábléc és állapotsáv", "body": "A KPI- és verzióinformációkat tartalmazó alsó állapotsáv külön összecsukható. Az Állapotsáv füllel bármikor visszahozható, a sémafigyelmeztetés ettől függetlenül látható marad."},
+        {"title": "Elrendezési preferencia", "body": "A bal panel, timeline és lábléc nyitott/zárt állapota kizárólag helyi UI-preferenciaként tárolódik. Token, credential, mezőadat vagy üzleti tartalom nem kerül ebbe a böngészőtárolóba; tiltott storage esetén az aktuális munkamenetben működik tovább."},
+        {"title": "Deep link", "body": "A hash route megőrzi a view, category, step, field és modal állapotot; back/forward navigáció támogatott."}
+      ]
+    },
+    {
+      "id": "repository-refresh",
+      "category": "Üzemeltetés",
+      "audiences": ["dashboard"],
+      "title": "Repository frissítés és credential-kezelés",
+      "summary": "A Repository Control Center kizárólag olvasási célú clone/fetch/checkout/pull --ff-only műveleteket enged.",
+      "steps": [
+        "Válaszd ki a GitHub vagy GitLab szolgáltatót, majd adj meg egy ugyanazon hosthoz tartozó teszt repository URL-t.",
+        "PAT esetén a felhasználónév automatikus; deploy tokennél szükség esetén írd felül.",
+        "A Kapcsolat tesztelése csak ls-remote --heads műveletet futtat, és nem ír a távoli repositoryba.",
+        "Frissítés előtt a rendszer ellenőrzi a dirty working tree-t, a remote-ot és a fast-forward lehetőséget.",
+        "A riport commit előtte/utána állapotot, commitlistát és fájlváltozásokat tartalmaz; titkot nem."
+      ],
+      "warnings": ["A token memóriában, hosthoz kötve és csak a modal munkamenetében él; nem kerül fájlba, URL-be, localStorage-ba vagy riportba."]
+    },
+    {
+      "id": "swagger-reload",
+      "category": "Üzemeltetés",
+      "audiences": ["dashboard"],
+      "title": "Swagger reload és relevanciaszűrés",
+      "summary": "A reload minden jelölt specifikációt validál, de mappingforrásként csak kód-, build- vagy runtime config evidence alapján releváns service-családot aktivál.",
+      "steps": [
+        "A Swaggers könyvtár JSON fájljait parser és sémaellenőrzés vizsgálja.",
+        "A service-identitást title, path, host, fájlnév és repository/config evidence együttese oldja fel.",
+        "Service-családonként a legmagasabb szemantikus info.version válik aktívvá.",
+        "Régi, byte-azonos, duplikált vagy irreleváns specifikáció indoklással SKIPPED lesz.",
+        "A teljes dashboard- és exportindex csak sikeres reload után generálódik újra."
+      ],
+      "warnings": ["Egy Swagger fájl jelenléte önmagában nem teszi relevánssá az adott service-t."]
+    },
+    {
+      "id": "architecture",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard"],
+      "title": "Technikai architektúra röviden",
+      "summary": "Python scanner/generátor réteg építi a statikus modellt; a dashboard önálló HTML, az exportot lokális Node szolgáltatás készíti ugyanazon indexből.",
+      "details": [
+        {"title": "Scanner réteg", "body": "A BPMN-, Java-, config-, OpenAPI- és orderprofil olvasók nyers evidence rekordokat állítanak elő."},
+        {"title": "Normalizálás és resolver", "body": "Kanonikus identitások, source/target lineage, típus, domain, rendszerhatás, quality és truth contract készül."},
+        {"title": "Dashboard generálás", "body": "A pom_lineage_dashboard.py a teljes JSON-indexet és a slim, gzip+base64 formában beágyazott standalone HTML-nézeteket készíti."},
+        {"title": "Export szolgáltatás", "body": "A tools/field_export_server.mjs minden kérésnél a friss field_export_index.json fájlt olvassa, egy közös exportcsomagot épít, majd ebből XLSX-et és/vagy portable HTML ZIP-et generál."}
+      ]
+    },
+    {
+      "id": "source-pipeline",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard"],
+      "title": "Bemeneti források és feldolgozási pipeline",
+      "summary": "A források nem egyenrangú, összeöntött szövegek: mindegyik evidence-család saját hatókörrel és prioritással rendelkezik.",
+      "details": [
+        {"title": "BPMN", "body": "Folyamatkategória, step, milestone, sorrend, ág és annotáció evidence."},
+        {"title": "Production Java", "body": "DTO, field deklaráció, getter/setter, builder, mapper, adapter, client és endpoint-hívás evidence; teszt- és utility kód külön kizárási szabályokkal."},
+        {"title": "Maven codegen szerződés", "body": "Egy execution egzakt inputSpec→modelPackage kötése vagy egy pontos verziójú generált dependency a Java FQCN-t az adott lokális OpenAPI schema mezőhöz köti. A dependency típus-evidence, önmagában nem origin-evidence."},
+        {"title": "Runtime config", "body": "Kanonikus endpoint, environment, service binding és belső konfigurációs eredet evidence."},
+        {"title": "OpenAPI", "body": "Operation, request/response schema, required, type, format, enum, pattern és hossz evidence, csak releváns aktív specifikációból."},
+        {"title": "Orderpéldák", "body": "Egzakt JSON pathon aggregált típus-, null- és hosszmegfigyelés; nyers érték nem kerül a generált modellbe."}
+      ]
+    },
+    {
+      "id": "truth-resolution",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard"],
+      "title": "Truth resolution és forrásprioritás",
+      "summary": "A resolver bizonyítékot aggregál, konfliktust detektál és fail-closed módon tartózkodik.",
+      "steps": [
+        "Kanonizáld a mező-, DTO-, step-, operation- és rendszeridentitást a teljes scope megtartásával.",
+        "Gyűjtsd össze a független evidence-családokat és az egzakt forráshelyeket.",
+        "Csak kompatibilis, scope-helyes tényeket erősíts össze; névazonosság nem elég.",
+        "Dinamikus assignment, több lehetséges owner, típuskonfliktus vagy nem konform minta esetén állíts conflict/gap státuszt.",
+        "A truth claim őrizze meg a fact ID-kat, grade-et, confidence-t, conflict setet, gaps és required action mezőket.",
+        "Release előtt futtasd a 99%-os source/type/length coverage kaput és a kézzel kurált field_truth_golden korpuszt; a kettőt külön eredményként publikáld."
+      ],
+      "warnings": ["Új resolver szabály csak célzott pozitív és negatív regressziós teszttel kerülhet release-be."]
+    },
+    {
+      "id": "origin-owner-impact",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard"],
+      "title": "Origin, adatgazda és rendszerhatás szabályai",
+      "summary": "A három fogalom külön attribútum és külön bizonyítási kérdés.",
+      "details": [
+        {"title": "Origin", "body": "Az a rendszer, ahol az aktuális mezőérték bizonyíthatóan létrejön vagy amelynek válaszából származik."},
+        {"title": "Technikai adatgazda", "body": "A statikus lifecycle-ben a mezőérték létrehozásáért vagy hiteles szolgáltatásáért bizonyított rendszer; nem szervezeti owner."},
+        {"title": "Érintett rendszerek", "body": "A bizonyított lifecycle összes releváns rendszere szereppel együtt; nem csak origin és final target."},
+        {"title": "Propagáció", "body": "Mappingláncon továbbvitt forrás csak egzakt source→target identitás és scope esetén propagálható; ambiguous chain blokkolandó."}
+      ]
+    },
+    {
+      "id": "source-candidate-audit-and-publishability",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard"],
+      "title": "Forrásjelölt-audit és publikálhatósági kapu",
+      "summary": "A scanner bizonyítékjelölteket állít elő; az origin és a technikai adatgazda csak determinisztikus identity-, scope- és lifecycle-kapuk után válhat publikált truth állítássá.",
+      "details": [
+        {"title": "Teljes identity", "body": "A döntési kulcs az order category és a teljes DTO/member vagy JSON-path identity. A rövid leaf név kizárólag keresési index; id, code, value vagy atType egyezésből nem keletkezhet lineage vagy origin."},
+        {"title": "Java értékfolyam", "body": "A lokális new/builder/setter elemzés megkülönbözteti a literálból, generált azonosítóból vagy compile-time konstansból létrehozott értéket a typed getterből továbbított értéktől. A ternary és Optional orElse/orElseGet ágban talált belső fallback külön CONDITIONAL_VALUE_WITH_INTERNAL_FALLBACK/FALLBACKS_TO él; az upstream mappinget megtartja, de nem válhat elsődleges originné."},
+        {"title": "Strukturált fact contract", "body": "A scanner factet publikál, nem truth rekordot. A fact repository/commit/file/line, source/target identity, relation, claim_type és evidence_scope attribútumai alapján a determinisztikus resolver állítja elő a claimet; hiányos identity vagy scope esetén abstention kötelező."},
+        {"title": "Candidate döntés", "body": "Minden elfogadott, elutasított és konfliktus miatt blokkolt originjelölt gépi decision és rejection_reason értéket kap. Confidence nem választhat nyertest két inkompatibilis, azonos scope-ú erős jelölt közül."},
+        {"title": "Debug artefakt", "body": "A _lineage_output/qa/field_source_candidate_audit.json értékmentesen megőrzi a candidate rendszert, lifecycle eseményt, forrás- és célidentitást, evidence-t, döntést és elutasítási okot. Nem része az üzleti Excel/HTML exportcsomagnak."},
+        {"title": "Kötelező kapuk", "body": "A truth publishability ellenőrzi az egyetlen publikált origint és ownert, a short-name truth tilalmát, a current és observed hossz szétválasztását, a rejection reasonöket, a nyersérték-mentességet és a candidate-audit korlátos növekedését."},
+        {"title": "Coverage és pontosság", "body": "A 100%-os golden assertion és a publikálhatósági integritás külön mérés a 99%-os source/type/length coverage-től. Ha a coverage alacsonyabb, a release NO-GO vagy dokumentált gap marad; bizonyítatlan értékkel nem javítható a százalék."}
+      ],
+      "warnings": [
+        "DTO-deklaráció, repository-közelség, affected-system tagság, downstream send vagy response-cél önmagában nem bizonyít origint.",
+        "UNRESOLVED vagy CONFLICT esetben az origin és az adatgazda üres; a candidate-lista vizsgálati segítség, nem publikált igazság."
+      ]
+    },
+    {
+      "id": "product-order-id-provenance",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard", "portable"],
+      "title": "ProductOrder ID eredet és workflow-hatókör",
+      "summary": "A productOrderId elsődleges eredete és folyamati jelenléte külön bizonyítási láncon áll: az aktív B2C rendelésben Cart2Order adja át, majd a POM globális workflow-változóként viszi végig a folyamaton.",
+      "details": [
+        {"title": "Elsődleges eredet", "body": "Az aktív ProductOrder create request root id mezője Cart2Order forrásjelöléssel érkezik; az egzakt ProductOrderFVO→ProductOrder MapStruct szerződés és a Java create service ugyanazt az értéket őrzi meg."},
+        {"title": "Feltételes fallback", "body": "A POM csak üres bejövő id esetén generál UUID-t. Ez védelmi ág, ezért nem írhatja felül a Cart2Order elsődleges adatgazda-állítást abban a scope-ban, ahol a request-evidence igazolja a bejövő azonosítót."},
+        {"title": "Workflow-global változó", "body": "A process indításakor productOrderId néven bekerül a workflow változók közé. Minden tényleges BPMN node-on elérhető; az executable integrációs lépések inbound változóként kapják meg. Egy event node elérhetősége nem jelent önmagában külső API-küldést."},
+        {"title": "Későbbi másolat", "body": "Egy event-, request- vagy response-DTO-ba történő későbbi new/builder/setter másolás nem új origin. A resolver az időben korábbi, bizonyított inbound forrást tartja meg."},
+        {"title": "Típus és hossz", "body": "Az aktuális OpenAPI string/UUID szerződése és az importált orderminták egzakt root id megfigyelése együtt adja a jelenlegi típust és hosszprofilt; a nyers azonosítók nem kerülnek a generált modellbe."}
+      ]
+    },
+    {
+      "id": "category-scoped-truth-and-source-authority",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard", "portable"],
+      "title": "Category-szintű mezőigazság és forrásautoritás",
+      "summary": "Mező, step, origin és típus csak abban a konkrét order categoryban jelenhet meg, ahol az arra alkalmas forrás egzakt scope-ban bizonyítja.",
+      "details": [
+        {"title": "BPMN", "body": "A process fájl bizonyítja a category node-jait, sorrendjét, branchét és egzakt változóhivatkozását. Egy másik BPMN azonos nevű stepje nem emelhető át."},
+        {"title": "Config", "body": "A process key, component, base URL és environment binding forrása; payload mezőt vagy adatgazdát önmagában nem bizonyít."},
+        {"title": "Production kód", "body": "A teljes DTO/member identityhez kötött assignment, MapStruct edge, client operation és feltételes belső képzés forrása. Test- és diagnosztikai előfordulás truth inputként kizárt."},
+        {"title": "Aktív OpenAPI", "body": "Egzakt operation + request/response + schema path alapján típust, formátumot, required státuszt és korlátot bizonyít; step-hívást és origint kód nélkül nem."},
+        {"title": "Orderminta", "body": "Egzakt canonical JSON pathon megfigyelt shape-et, nullt és hosszprofilt bizonyít, nyers érték nélkül. Nem deklarált contract és nem teljes production populáció."},
+        {"title": "Fail-closed category", "body": "Ha az aktív categoryban nincs context, a UI nem esik vissza más category adataira. A workflow-változó is csak BPMN-reference vagy category field evidence esetén terjedhet ki a processre."},
+        {"title": "Részletes üzleti specifikáció", "body": "A system_reconstruction_documentation/business_truth_specification mappa rögzíti a követelményeket, autoritásmátrixot, döntési szabályokat, típust/hosszt, productOrderId példát és release governance-et."}
+      ],
+      "warnings": ["Rövid mezőnév, component-közelség vagy későbbi DTO-előfordulás nem origin- és nem cross-category evidence."]
+    },
+    {
+      "id": "developer-change-workflow",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard"],
+      "title": "Biztonságos fejlesztési munkafolyamat",
+      "summary": "Minden változás kis, tesztelhető, dokumentált és visszagörgethető change package.",
+      "steps": [
+        "Olvasd be a changelogot, a VERSION fájlt, a versioning controlt és az érintett rekonstrukciós dokumentációt.",
+        "Rögzítsd a baseline metrikákat és a meglévő hibákat; ne keverd őket az új regresszióval.",
+        "Írd le a requirementeket, invariánsokat, bizonyítékhatárt, érintett fájlokat és rollbacket a versioning fájlban.",
+        "A legkisebb biztonságos kódváltozást készítsd el, üzleti logika és vizuális refaktor szétválasztásával.",
+        "Adj pozitív, negatív, konfliktus- és abstention teszteket; generáld újra az összes aktuális artefaktot.",
+        "Ellenőrizd a dashboard–Excel–portable HTML paritást, majd appendeld a changelogot a miért indoklással.",
+        "Csak zöld release gate után commitolj logikai egységben."
+      ]
+    },
+    {
+      "id": "export-parity",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard"],
+      "title": "Dashboard, Excel és HTML export paritása",
+      "summary": "Egy közös szűrt exportcsomag az igazságforrás; formátumspecifikus eltérés csak megjelenítés lehet.",
+      "details": [
+        {"title": "Közös csomag", "body": "A filter, kiválasztott oszlop, sorrend, rendszerbontás, mező-, quality-, payload-, truth-, evidence- és típusos lineage-gráf adatok egyszer épülnek fel."},
+        {"title": "Excel", "body": "Formázott táblák, fagyasztott fejlécek, autofilter, oszlopszótár, rendszerlapok, Impact analysis, külön Truth claim-ek, Evidence factek és Lineage gráf munkalap ugyanazon rekordokból."},
+        {"title": "Portable HTML", "body": "Kattintható mező-, rendszer-, step-, impact-, payload- és evidence-kapcsolatok; az Evidence láncban a claim-névterek, strukturált fact provenance és típusos gráfélek is kereshetők. A csomag beágyazott használati útmutatóval és offline sidecar adattal működik."},
+        {"title": "Paritáskapu", "body": "Mező-, quality- és rendszerrekordszám, payload operation és manifest hash ellenőrzése release előtt kötelező."}
+      ]
+    },
+    {
+      "id": "testing-release",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard"],
+      "title": "Tesztelés és release kapuk",
+      "summary": "A forduló akkor kész, ha a kód, az adatszerződés, a generált artefakt és a vizuális működés együtt bizonyított.",
+      "commands": [
+        "python -m unittest discover -s tests -p \"test_*.py\" -v",
+        "python _dashboard_selftest.py",
+        "python tools/truth_convergence_gate.py",
+        "python release/gate_runner.py"
+      ],
+      "details": [
+        {"title": "Unit/contract", "body": "Scanner, resolver, export schema, security, refresh és dokumentációs verziózár ellenőrzése."},
+        {"title": "Product truth", "body": "A történeti 45/45 üzleti baseline nem gyengíthető; új kapu külön tesztként adandó hozzá."},
+        {"title": "Artefakt QA", "body": "Portable ZIP, manifest, HTML adatbetöltés, Excel munkalapok és formula/paritás ellenőrzése."},
+        {"title": "Browser QA", "body": "Master és portable nézet navigáció, keresés, drawer/modal, keyboard, responsive és konzolhibák ellenőrzése."}
+      ]
+    },
+    {
+      "id": "security-privacy",
+      "category": "Üzemeltetés",
+      "audiences": ["dashboard"],
+      "title": "Biztonság és adatvédelem",
+      "summary": "A rendszer a titkokat és nyers üzleti értékeket nem teszi az export- vagy auditmodell részévé.",
+      "details": [
+        {"title": "Credential", "body": "Memóriaalapú, hosthoz kötött, redaktált; logba, fájlba és exportba nem kerülhet."},
+        {"title": "Orderpélda", "body": "Csak aggregált path/típus/hossz/null statisztika kerül a modellbe; raw_values_embedded értéke kötelezően 0."},
+        {"title": "Forrásfájl", "body": "A portable csomag hivatkozást és evidence-metaadatot tartalmazhat, de repository- vagy Swagger-forrástartalmat nem."},
+        {"title": "HTML", "body": "Minden dinamikus felhasználói vagy modellérték escape-elve kerül DOM-ba; a sidecar forrása és message típusa ellenőrzött."}
+      ]
+    },
+    {
+      "id": "file-map",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard"],
+      "title": "Kulcsfájlok és felelősségek",
+      "summary": "A változás helyét a felelősség alapján válaszd meg; ne duplikáld a kontraktust több rendererben.",
+      "related_files": [
+        "pom_lineage_dashboard.py — orchestration, enrichment, generálás és dashboard model",
+        "field_excel_export.py — mező-, source-, type-, domain-, quality- és truth exportindex",
+        "_dashboard_template.py — közös standalone dashboard DOM és interakció",
+        "_dashboard_enhancements.py — szemantikus UI réteg és skin-kompatibilis komponensstílus",
+        "tools/field_export_server.mjs — szűrés, közös exportcsomag, XLSX és ZIP előállítás",
+        "ui/portable-export-template.mjs — hordozható HTML alkalmazás",
+        "ui/help-content.hu.json — dashboard és portable útmutató közös source of truth",
+        "product_help.py — help schema-, coverage- és verzióvalidáció",
+        "tests/ — végrehajtható regressziós és szerződéskapuk",
+        "versioning/ és changelog.md — követelmény, indoklás, eredmény és rollback auditnyom"
+      ]
+    },
+    {
+      "id": "regeneration",
+      "category": "Üzemeltetés",
+      "audiences": ["dashboard"],
+      "title": "Újragenerálás és indítás",
+      "summary": "A dashboard és export mindig az aktuális repository-, Swagger-, BPMN-, config- és orderprofil állapotból készül.",
+      "commands": [
+        "python pom_lineage_dashboard.py --root \"C:\\Munkamappa\\BPMN Saas\"",
+        "powershell -ExecutionPolicy Bypass -File tools/start_dashboard_export.ps1"
+      ],
+      "steps": [
+        "Ellenőrizd, hogy a repository refresh és Swagger reload sikeres, a munkakönyvtárban nincs félbehagyott forrásfrissítés.",
+        "Futtasd a teljes generátort; a help content_version eltérés ekkor már fail-fast hibát ad.",
+        "Indítsd a lokális dashboard/export szolgáltatást, és ellenőrizd az aktuális VERSION jelölést.",
+        "Készíts BOTH exportot, majd validáld a ZIP-et és az XLSX-et a release QA eszközökkel.",
+        "Futtasd a teljes release gate-et, és csak STATIC_PASS esetén add át az artefaktot."
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "category": "Hibaelhárítás",
+      "audiences": ["portable", "dashboard"],
+      "title": "Gyakori problémák és diagnózis",
+      "summary": "A hibaüzenetet, a snapshot verzióját és a bizonyítási határt mindig őrizd meg a diagnózisban.",
+      "details": [
+        {"title": "Az offline HTML nem tölt be adatot", "body": "Csomagold ki a teljes ZIP-et; ellenőrizd a data/export-data.html jelenlétét és használj friss, DecompressionStream-et támogató böngészőt."},
+        {"title": "Egy mező vagy rendszer hiányzik", "body": "Töröld a megjelenítési keresést, ellenőrizd az export szűrőit, order categoryt és oszlopkört, majd nézd meg a lineage exclusion summaryt."},
+        {"title": "Origin UNRESOLVED", "body": "Ez nem feltétlen regresszió: keresd a required actiont, és adj egzakt inbound/response/enrichment/config/code-rule evidence-et; ne kézzel hardcode-old az ownert."},
+        {"title": "Payloadban nincs exportmező-link", "body": "Az operation schema ismert, de nincs egzakt field identity/path kötés. Ellenőrizd a DTO-scope-ot, a canonical pathot és a code-truth step-operation kapcsolatot."},
+        {"title": "Verzióeltérés miatt megáll a generálás", "body": "A VERSION és az ui/help-content.hu.json content_version ugyanabban a change package-ben frissítendő; utána futtasd újra a dokumentációs teszteket."},
+        {"title": "Eltűnt egy oldalsáv vagy az alsó timeline", "body": "Keresd a munkaterület megfelelő szélén a Kategóriák, Részletek, Field lineage vagy Állapotsáv visszaállító fület. Ezek a panelek nem törlődtek és az adatszűrés sem változott; csak a helyi elrendezési állapot rejtette el őket."}
+      ]
+    },
+    {
+      "id": "documentation-maintenance",
+      "category": "Fejlesztés",
+      "audiences": ["dashboard"],
+      "title": "A kézikönyv karbantartási szerződése",
+      "summary": "A dokumentáció release-artefakt és végrehajtható szerződés, nem utólagos megjegyzés.",
+      "steps": [
+        "Módosítsd az ui/help-content.hu.json megfelelő feladatorientált szakaszát, fogalmát vagy hibaelhárítási lépését.",
+        "Emeld a content_version értékét a VERSION fájllal és a dashboard-verzióval azonos értékre.",
+        "Ne írj snapshot-darabszámot statikusan: használj {{...}} tokent, amelyet a renderer az aktuális modellből tölt ki.",
+        "Ha új exportnézet készül, adj related_tabs linket, nav/meta leírást és portable guide szakaszt.",
+        "Ha a dashboard hatásvizsgálata változik, ugyanabban a körben frissítsd az Excel Impact analysis lapját, a hordozható HTML Hatásvizsgálat nézetét és a paritásteszteket.",
+        "Ha új fogalom vagy státusz készül, egészítsd ki a glossaryt, a hover/oszlopszótárat és a regressziós tesztet.",
+        "Ellenőrizd külön a master modal és a portable Útmutató nézet keresését, TOC-ját, billentyűzetes működését és mobil layoutját."
+      ]
+    }
+  ],
+  "glossary": [
+    {"term": "Adatgazda", "definition": "Az aktuális statikus lifecycle-ben bizonyított technikai rendszer, amely a mezőértéket létrehozza vagy hitelesen szolgáltatja.", "warning": "Nem automatikusan szervezeti vagy jogi data owner."},
+    {"term": "Adattartomány", "definition": "Enum, format, pattern, minimum/maximum, hossz, nullability és megfigyelési profil összessége."},
+    {"term": "Golden corpus", "definition": "Kézzel kurált, evidence-rétegzett mezőigazság-esetek halmaza, amely a resolver pontosságát a saját generált eredményétől független elvárásokkal ellenőrzi."},
+    {"term": "Lefedettség", "definition": "A teljes aktuális mezősorállomány azon aránya, amelyhez a rendszer feloldott source-, konkrét típus- vagy hosszstátuszt tud közölni.", "warning": "Nem azonos a pontossággal."},
+    {"term": "Affected systems", "definition": "A mező bizonyított lifecycle-jában érintett rendszerek szereppel együtt."},
+    {"term": "Canonical context", "definition": "Order category, mezőidentitás, DTO/path és folyamati scope stabil együttese, amelyre truth claim készül."},
+    {"term": "Code truth", "definition": "Production kódból bizonyított HTTP verb/path, DTO, mapper, adapter vagy assignment kapcsolat."},
+    {"term": "Confidence", "definition": "A bizonyíték megbízhatósági súlya 0 és 1 között; nem önálló igazságérték."},
+    {"term": "Conflict set", "definition": "Egymást kizáró factek csoportja, amely automatikus feloldást blokkol."},
+    {"term": "Data quality score", "definition": "Típus-, tartomány- és orderminta-evidence összesített, kemény kapukkal korlátozott pontszáma."},
+    {"term": "Destination system", "definition": "Outbound vagy adapter-target evidence alapján bizonyított célrendszer."},
+    {"term": "Evidence fact", "definition": "Konkrét forráshelyhez kötött, értékmentes megfigyelhető tény."},
+    {"term": "Evidence family", "definition": "BPMN, Java, config, OpenAPI, orderminta vagy más független bizonyítékcsalád."},
+    {"term": "Evidence grade", "definition": "A forrás erősségi és scope-minősítése, például exact, scoped vagy gap."},
+    {"term": "Field identity", "definition": "Scope-ot megőrző egyértelmű mezőazonosító; nem pusztán rövid mezőnév."},
+    {"term": "Lineage", "definition": "A mező eredetének, transzformációinak, rendszereinek, lépéseinek és céljainak bizonyítéklánca."},
+    {"term": "Mapping", "definition": "Egzakt source→target mezőkapcsolat meghatározott DTO-, method- vagy step-scope-ban."},
+    {"term": "Milestone", "definition": "Üzletileg kiemelt vagy aggregált folyamatlépés."},
+    {"term": "Multi-source consensus", "definition": "Független és kompatibilis evidence-családok ugyanazt az állítást támasztják alá."},
+    {"term": "Operation", "definition": "Egy HTTP metódus és egy endpoint path, saját request és response sémákkal."},
+    {"term": "Order category", "definition": "Önálló rendelési vagy folyamatvariáns, amely a mezőkontektsus egyik fő scope-eleme."},
+    {"term": "Origin", "definition": "Az a rendszer, ahol az aktuális mezőérték bizonyíthatóan létrejön vagy amelynek válaszából ered."},
+    {"term": "P0", "definition": "Kritikus szerződés-, minta- vagy evidence-konfliktus; automatikus feloldás tilos."},
+    {"term": "P1", "definition": "Origin- vagy adatgazda-bizonyítási hiány; célzott provenance evidence szükséges."},
+    {"term": "Portable HTML", "definition": "Offline átadható HTML-alkalmazás a szűrt exportadatokkal és integritási manifesttel."},
+    {"term": "Quality gate", "definition": "Fail-closed döntési szabály, amely kritikus hiány esetén korlátozza a pontszámot és blokkolja a feloldást."},
+    {"term": "Raw observation", "definition": "Ordermintában megfigyelt típus/hossz/null tény; a nyers érték nem kerül az exportba."},
+    {"term": "Resolver", "definition": "A facteket kanonikus kontextusban összevető, konfliktust kezelő és truth claimet készítő logika."},
+    {"term": "Snapshot", "definition": "A generálás időpontjában elérhető bemeneti források determinisztikus statikus állapota."},
+    {"term": "Source quality score", "definition": "Az origin- és adatgazda-bizonyítottság pontszáma, P1 kapuval."},
+    {"term": "Step", "definition": "BPMN- vagy kódevidence-hez kötött végrehajtási folyamatlépés."},
+    {"term": "Statikus hatásburok", "definition": "Egy mező aktuális snapshotban bizonyított upstream, downstream, rendszer-, step- és endpoint-kapcsolatainak halmaza; nem runtime végrehajtási útvonal."},
+    {"term": "Statikus kitettségi index", "definition": "0–100 rendezési segédlet a bizonyított érintett rendszerek, order categoryk, stepek, endpointok és mapping-szomszédok száma alapján.", "warning": "Nem runtime kockázat, hibavalószínűség, üzleti hatás vagy SLA."},
+    {"term": "Folyamatkötési státusz", "definition": "A mező kódevidence-ének step/endpoint egyértelműségét jelző IDENTITY_SCOPED_STATIC, AMBIGUOUS_REUSED_EVIDENCE_EXCLUDED vagy NO_PROCESS_BINDING_EVIDENCE állapot.", "warning": "A kizárt rávetített kontextus nem növeli a vizsgálati kitettséget."},
+    {"term": "Vizsgálati asset", "definition": "Egy teljes DTO/JSON-path alapú field identity köré aggregált, stabil azonosítójú statikus vizsgálati egység trust-, quality-, folyamat-, rendszer-, endpoint-, mapping- és evidence-adatokkal."},
+    {"term": "Vizsgálati státusz", "definition": "A quality gate-ekből determinisztikusan képzett BLOCKED, REVIEW_REQUIRED vagy STATIC_EVIDENCE_READY állapot."},
+    {"term": "Upstream", "definition": "A vizsgált mezőt megelőző, bizonyított source-, mapping-, origin- vagy enrichment-kapcsolat."},
+    {"term": "Downstream", "definition": "A vizsgált mezőt követő, bizonyított cél-, mapping-, step-, endpoint- vagy rendszerkapcsolat."},
+    {"term": "Structural payload", "definition": "OpenAPI sémából épített, placeholderes JSON-alak; nem valós üzleti üzenet."},
+    {"term": "Truth claim", "definition": "Kanonikus kontextusra feloldott, fact ID-kkal és bizonyítási határral auditálható állítás."},
+    {"term": "Truth scope", "definition": "Az állítás érvényességi határa; jelenleg aktuális statikus multi-source snapshot, nem runtime bizonyosság."},
+    {"term": "UNRESOLVED", "definition": "A rendelkezésre álló bizonyíték nem elegendő egyetlen egyértelmű feloldáshoz."},
+    {"term": "Verified mapping", "definition": "Production, scope-helyes source→target kapcsolat, amely átment a mapping minőségi kapun."},
+    {"term": "Workflow-global process variable", "definition": "A process indításakor beállított és a workflow inbound változóiból minden tényleges BPMN node-on elérhető mező. Az elérhetőség nem azonos a külső endpoint-hívással; az utóbbi csak executable integrációs stepnél állítható."},
+    {"term": "Conditional fallback", "definition": "Csak hiányzó elsődleges értéknél aktiválódó kódág. Nem írhatja felül a bizonyított inbound origint abban a scope-ban, ahol az elsődleges érték jelen van."},
+    {"term": "Claim namespace", "definition": "Egy truth dimenzió — például origin, owner, current type vagy declared length — külön value/status/basis szerződése, amely megakadályozza a külön bizonyítási kérdések összemosását."},
+    {"term": "Typed lineage graph edge", "definition": "Category-scope-olt source→target kapcsolat explicit relationnel és evidence útvonallal. A gráfél nem automatikusan publikálható origin-bizonyíték."},
+    {"term": "Abstention rate", "definition": "Azon scope-ok aránya, amelyekben a resolver bizonyítékhiány vagy konfliktus miatt nem publikált origint. A pontosság védelmét jelzi, nem önmagában minőségi hibát."}
+  ]
+}

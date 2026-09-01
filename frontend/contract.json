@@ -1,0 +1,37 @@
+{
+  "frontend_contract_version": "lineage-frontend-contract/1.0",
+  "purpose": "Tenant-independent presentation contract for BPMN Lineage OS and portable exports",
+  "input": {
+    "type": "lineage-core ReadModel",
+    "required": ["contract_version", "scope", "manifest_id", "analysis", "process_view"],
+    "tenant_scope_required": true,
+    "source_values_required": false
+  },
+  "views": [
+    "overview",
+    "process",
+    "dataflow",
+    "integrations",
+    "field-lineage",
+    "evidence",
+    "loader",
+    "systems",
+    "export"
+  ],
+  "rules": [
+    "The frontend renders supplied read-model claims; it never resolves origin, owner, type or length.",
+    "Missing category, step or evidence is shown as a gap/empty state, never fabricated.",
+    "All UI variants and portable exports consume the same common read-model payload.",
+    "Tenant, workspace and project scope must be displayed or retained in every deep link and export manifest.",
+    "A renderer may add presentation metadata but must not change analysis truth."
+  ],
+  "handoff_assets": [
+    "ui/os-ui-runtime.js",
+    "ui/os-ui-theme.css",
+    "ui/os-portable-theme.css",
+    "ui/portable-export-template.mjs",
+    "ui/design-tokens.css",
+    "ui/help-content.hu.json",
+    "variants/bpmn-lineage-os/README.md"
+  ]
+}
