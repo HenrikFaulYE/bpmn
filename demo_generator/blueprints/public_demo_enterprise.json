@@ -1,0 +1,29 @@
+{
+  "blueprint_version": "bpmn-lineage-demo-blueprint/1.0",
+  "generator_version": "0.1.0",
+  "domain": "logistics",
+  "privacy": {
+    "purpose": "fictional public demo generation only",
+    "raw_content_included": false,
+    "source_names_preserved": false,
+    "source_paths_preserved": false,
+    "source_values_preserved": false
+  },
+  "shape": {
+    "repository_count": 16,
+    "bpmn_file_count": 16,
+    "process_count": 16,
+    "category_count": 16,
+    "steps_per_category": 20,
+    "system_count": 16,
+    "swagger_spec_count": 16,
+    "operations_per_spec": 8,
+    "field_count": 36,
+    "order_example_count": 100,
+    "payload_example_count": 200
+  },
+  "source_profile": {
+    "kind": "public-sanitised-shape",
+    "shape_only": true
+  }
+}
