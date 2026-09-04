@@ -1,0 +1,36 @@
+{
+  "baseline_version": "1.18.0",
+  "captured_on": "2026-08-20",
+  "git_commit": "e2da57ce3c2b93dd5be378d426f6cb9cbcb04c0d",
+  "branch": "feat/ui-enterprise-transformation",
+  "working_tree_note": "Only the user-provided improvement prompt directory was untracked before implementation.",
+  "truth_scope": "CURRENT_STATIC_MULTI_SOURCE_SNAPSHOT_NOT_RUNTIME_CERTAINTY",
+  "snapshot_id": "snapshot-adb0fbe361ad2083",
+  "records": 5558,
+  "columns": 137,
+  "origin_systems": 10,
+  "truth_counts": {
+    "multi_source_consensus": 446,
+    "evidence_gap": 5110,
+    "conflict": 2
+  },
+  "quality_priority_counts": {
+    "P0": 2,
+    "P1": 87,
+    "P2": 483,
+    "P3": 4337,
+    "P4": 458,
+    "P5": 191
+  },
+  "pre_change_checks": {
+    "python_compile": "PASS",
+    "node_syntax": "PASS",
+    "unit_tests": "75/75 PASS",
+    "legacy_dashboard_selftest": "45/45 PASS",
+    "truth_convergence": "PASS"
+  },
+  "limitations": [
+    "Static multi-source evidence is not runtime certainty.",
+    "Two P0 type conflicts and 87 P1 provenance gaps require authoritative evidence."
+  ]
+}

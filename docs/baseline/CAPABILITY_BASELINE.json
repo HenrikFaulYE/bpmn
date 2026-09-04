@@ -1,0 +1,17 @@
+{
+  "capabilities": [
+    "ingestion",
+    "scanning",
+    "correlation",
+    "evidence",
+    "payload",
+    "redaction",
+    "visualization",
+    "export",
+    "config",
+    "testing",
+    "portability"
+  ],
+  "baseline_date": "2026-08-06",
+  "notes": "Initial capability inventory derived from saas_evolution_prompts/01_BASELINE_AND_PRODUCT_TRUTH.md"
+}
